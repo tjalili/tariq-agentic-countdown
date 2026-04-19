@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>EARLYBIRD Countdown</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: #22223C;
+    font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: #FAFAF7;
+    overflow: hidden;
+  }
+  .wrap {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 20px;
+    border: 2px solid #C6FF3C;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #22223C 0%, #1A1A2E 100%);
+  }
+  .label {
+    font-family: 'JetBrains Mono', 'Menlo', 'Consolas', monospace;
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    color: #C6FF3C;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .timer {
+    display: flex;
+    gap: 14px;
+    align-items: flex-end;
+  }
+  .unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 54px;
+  }
+  .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 42px;
+    font-weight: 700;
+    color: #FAFAF7;
+    line-height: 1;
+    letter-spacing: -1px;
+  }
+  .label-sm {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: #B8B8CC;
+    text-transform: uppercase;
+    margin-top: 6px;
+    font-weight: 600;
+  }
+  .colon {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 36px;
+    color: #C6FF3C;
+    font-weight: 700;
+    padding-bottom: 22px;
+    opacity: 0.6;
+  }
+  .deadline {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: #B8B8CC;
+    margin-top: 14px;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  .expired .num { color: #B8B8CC; opacity: 0.4; }
+  .expired .label { color: #B8B8CC; }
+  .expired-msg { display: none; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; color: #FAFAF7; margin-top: 8px; }
+  .expired .expired-msg { display: block; }
+  @media (max-width: 500px) {
+    .num { font-size: 32px; }
+    .unit { min-width: 42px; }
+    .colon { font-size: 28px; padding-bottom: 18px; }
+    .timer { gap: 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <div class="label">EARLYBIRD ENDS IN</div>
+  <div class="timer" id="timer">
+    <div class="unit"><div class="num" id="d">00</div><div class="label-sm">Days</div></div>
+    <div class="colon">:</div>
+    <div class="unit"><div class="num" id="h">00</div><div class="label-sm">Hours</div></div>
+    <div class="colon">:</div>
+    <div class="unit"><div class="num" id="m">00</div><div class="label-sm">Minutes</div></div>
+    <div class="colon">:</div>
+    <div class="unit"><div class="num" id="s">00</div><div class="label-sm">Seconds</div></div>
+  </div>
+  <div class="expired-msg">EARLYBIRD has ended — list price now applies.</div>
+  <div class="deadline">Wed · Apr 22, 2026 · 11:59 PM PT</div>
+</div>
+<script>
+  // Target: Wed Apr 22, 2026 23:59:59 PT (UTC-7 during DST) = Thu Apr 23, 2026 06:59:59 UTC
+  var target = new Date(Date.UTC(2026, 3, 23, 6, 59, 59)); // month is 0-indexed; 3=April
+  var d = document.getElementById('d');
+  var h = document.getElementById('h');
+  var m = document.getElementById('m');
+  var s = document.getElementById('s');
+  var wrap = document.getElementById('wrap');
+  function pad(n){ return n < 10 ? '0' + n : '' + n; }
+  function tick(){
+    var now = new Date();
+    var diff = target - now;
+    if (diff <= 0) {
+      wrap.classList.add('expired');
+      d.textContent = '00'; h.textContent = '00'; m.textContent = '00'; s.textContent = '00';
+      return;
+    }
+    var sec = Math.floor(diff / 1000);
+    var days = Math.floor(sec / 86400); sec -= days * 86400;
+    var hrs = Math.floor(sec / 3600); sec -= hrs * 3600;
+    var mins = Math.floor(sec / 60); sec -= mins * 60;
+    d.textContent = pad(days);
+    h.textContent = pad(hrs);
+    m.textContent = pad(mins);
+    s.textContent = pad(sec);
+  }
+  tick();
+  setInterval(tick, 1000);
+</script>
+</body>
+</html>
